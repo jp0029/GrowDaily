@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b35"><link rel="manifest" href="manifest.json">
+<title>GrowDaily – Weight Gain Tracker</title>
+<style>
+:root{--green:#176b55;--dark:#123b35;--bg:#f3f7f4;--line:#e4ece7;--muted:#71817b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b27;font:15px system-ui,sans-serif}
+header{background:linear-gradient(135deg,var(--dark),var(--green));color:white;padding:22px 16px;border-radius:0 0 24px 24px}
+.wrap{max-width:720px;margin:auto;padding:0 14px}h1{margin:0;font-size:25px}header p{margin:5px 0;color:#d8eee5}
+main{padding:16px 0 40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.metric{font-size:25px;font-weight:750;margin:5px 0}.muted{color:var(--muted);font-size:12px}
+.track{height:8px;background:#edf2ef;border-radius:20px;margin-top:8px;overflow:hidden}.fill{height:100%;background:var(--green);width:0}
+h2{font-size:17px;margin:18px 2px 10px}label{display:block;color:var(--muted);font-size:12px;margin:8px 0 4px}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0}
+button{border:0;background:var(--green);color:white;padding:11px 14px;border-radius:10px;font-weight:650}
+button.alt{background:#dff3e9;color:var(--green)}button.del{background:#fff0ef;color:#b54e48;padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}.entry{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}.entry:last-child{border:0}
+.entry small{display:block;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.note{background:#fff8e9;border:1px solid #f1e1bb;padding:12px;border-radius:12px;font-size:12px;line-height:1.5}
+@media(max-width:390px){.metric{font-size:21px}}
+</style></head><body>
+<header><div class="wrap"><h1>🌱 GrowDaily</h1><p>Your daily weight-gain companion</p>
+<label style="color:#e0eee8">Choose date</label><input id="day" type="date" style="max-width:190px"></div></header>
+<main class="wrap">
+<div class="grid">
+<div class="card"><b>Calories</b><div class="metric" id="calT">0</div><div class="muted" id="calG"></div><div class="track"><div class="fill" id="calB"></div></div></div>
+<div class="card"><b>Protein</b><div class="metric" id="proT">0 g</div><div class="muted" id="proG"></div><div class="track"><div class="fill" id="proB"></div></div></div>
+<div class="card"><b>Fluids</b><div class="metric" id="waterT">0 ml</div><div class="muted" id="waterG"></div><div class="track"><div class="fill" id="waterB"></div></div></div>
+<div class="card"><b>Exercise</b><div class="metric" id="actT">0 min</div><div class="muted">Activity duration</div></div>
+</div>
+<h2>Daily targets</h2><div class="card"><div class="row">
+<div><label>Calories (kcal)</label><input id="goalCal" type="number" value="2300"></div>
+<div><label>Protein (g)</label><input id="goalPro" type="number" value="70"></div>
+</div><label>Fluids target (ml)</label><input id="goalWater" type="number" value="2200"><button id="saveGoals" style="margin-top:10px">Save targets</button></div>
+<h2>🍽️ Add food / consumption</h2><div class="card">
+<label>Food preset</label><select id="preset"><option value="">Choose food…</option><option>Milk (250 ml)</option><option>Curd (100 g)</option><option>Soya chunks (dry, 40 g)</option><option>Chapati (1 medium)</option><option>Cooked rice (1 cup)</option><option>Dal (1 bowl)</option><option>Banana (1 medium)</option><option>Peanuts (30 g)</option><option>Boiled egg (1)</option><option value="custom">Custom</option></select>
+<div class="row"><div><label>Food name</label><input id="foodName" placeholder="Food name"></div><div><label>Meal</label><select id="meal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select></div></div>
+<div class="row"><div><label>Calories</label><input id="foodCal" type="number" min="0" placeholder="kcal"></div><div><label>Protein</label><input id="foodPro" type="number" min="0" step=".1" placeholder="grams"></div></div>
+<button id="addFood">Add food</button><div id="foods"></div><p class="muted">Preset nutrition values are estimates. Adjust for your actual portion or food label.</p></div>
+<h2>💧 Water and other fluids</h2><div class="card"><div class="actions"><button class="alt water" data-ml="150">+150 ml</button><button class="alt water" data-ml="250">+250 ml</button><button class="alt water" data-ml="500">+500 ml</button></div>
+<div class="row"><div><label>Custom amount (ml)</label><input id="waterCustom" type="number" placeholder="e.g. 200"></div><div style="display:flex;align-items:end"><button id="addWater" style="width:100%">Add fluid</button></div></div><div id="waters"></div><p class="muted">Milk and other drinks contribute to fluid intake too. Don't force large amounts quickly.</p></div>
+<h2>🏃 Add activity</h2><div class="card"><div class="row"><div><label>Activity</label><input id="activityName" placeholder="e.g. Walking"></div><div><label>Duration (minutes)</label><input id="activityMins" type="number" min="1"></div></div><button id="addActivity">Add activity</button><div id="activities"></div></div>
+<h2>⚖️ Weight log</h2><div class="card"><label>Today's weight (kg)</label><div class="row"><input id="weight" type="number" step=".1" placeholder="e.g. 43.2"><button id="saveWeight">Save weight</button></div><div id="weightShow" class="muted"></div></div>
+<div class="note">Health note: Based on the height and weight you shared, you are underweight. Consider a healthcare professional's assessment, particularly if weight loss is unexplained or you have poor appetite or digestive symptoms. Targets are starting estimates, not medical advice.</div>
+<p class="muted" style="text-align:center">Your logs are stored in this browser on this device.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let db=JSON.parse(localStorage.getItem('growdaily_data')||'{}'),goals=JSON.parse(localStorage.getItem('growdaily_goals')||'{"cal":2300,"pro":70,"water":2200}');
+const presets={'Milk (250 ml)':[155,8],'Curd (100 g)':[61,3.5],'Soya chunks (dry, 40 g)':[138,21],'Chapati (1 medium)':[110,3],'Cooked rice (1 cup)':[205,4],'Dal (1 bowl)':[170,9],'Banana (1 medium)':[105,1.3],'Peanuts (30 g)':[170,7.5],'Boiled egg (1)':[78,6.3]};
+$('day').value=today();
+function d(){let k=$('day').value||today();return db[k]||(db[k]={foods:[],waters:[],acts:[],weight:null})}
+function save(){localStorage.setItem('growdaily_data',JSON.stringify(db))}
+function total(a,k){return a.reduce((s,x)=>s+(+x[k]||0),0)}
+function render(){
+let x=d(),c=total(x.foods,'cal'),p=total(x.foods,'pro'),w=total(x.waters,'ml'),m=total(x.acts,'mins');
+$('calT').textContent=Math.round(c).toLocaleString();$('proT').textContent=p.toFixed(1)+' g';$('waterT').textContent=Math.round(w)+' ml';$('actT').textContent=m+' min';
+[['cal',c,goals.cal],['pro',p,goals.pro],['water',w,goals.water]].forEach(([n,v,g])=>{$(n+'G').textContent='of '+g+ (n==='cal'?' kcal':n==='pro'?' g':' ml');$(n+'B').style.width=Math.min(100,v/g*100)+'%'});
+showList('foods',x.foods,'food');showList('waters',x.waters,'water');showList('activities',x.acts,'act');$('weight').value=x.weight??'';$('weightShow').textContent=x.weight?'Saved weight: '+x.weight+' kg':'No weight saved for this date';
+}
+function showList(id,a,type){let el=$(id);el.innerHTML='';if(!a.length){el.innerHTML='<div class="empty">No entries yet.</div>';return}a.forEach((v,i)=>{let row=document.createElement('div');row.className='entry';let left=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),del=document.createElement('button');b.textContent=type==='food'?v.name+' ('+v.meal+')':type==='water'?v.label:v.name;s.textContent=type==='food'?v.cal+' kcal · '+v.pro+' g protein':type==='water'?v.ml+' ml':v.mins+' minutes';left.append(b,s);del.textContent='Remove';del.className='del';del.onclick=()=>{let x=d();(type==='food'?x.foods:type==='water'?x.waters:x.acts).splice(i,1);save();render()};row.append(left,del);el.append(row)})}
+$('preset').onchange=()=>{let v=$('preset').value;if(presets[v]){$('foodName').value=v;$('foodCal').value=presets[v][0];$('foodPro').value=presets[v][1]}else if(v==='custom'){$('foodName').value='';$('foodCal').value='';$('foodPro').value=''}};
+$('addFood').onclick=()=>{let n=$('foodName').value.trim(),c=+$('foodCal').value,p=+$('foodPro').value;if(!n||$('foodCal').value===''||$('foodPro').value===''||c<0||p<0)return alert('Enter food name, calories and protein.');d().foods.push({name:n,cal:c,pro:p,meal:$('meal').value});save();$('foodName').value=$('foodCal').value=$('foodPro').value='';$('preset').value='';render()};
+function water(n,label){if(n>0){d().waters.push({ml:n,label});save();render()}}
+document.querySelectorAll('.water').forEach(b=>b.onclick=()=>water(+b.dataset.ml,'Water'));
+$('addWater').onclick=()=>{let n=+$('waterCustom').value;if(!n)return alert('Enter amount in ml.');water(n,'Other fluid');$('waterCustom').value=''};
+$('addActivity').onclick=()=>{let n=$('activityName').value.trim(),m=+$('activityMins').value;if(!n||m<1)return alert('Enter activity and minutes.');d().acts.push({name:n,mins:m});save();$('activityName').value=$('activityMins').value='';render()};
+$('saveWeight').onclick=()=>{let n=+$('weight').value;if(n<20||n>300)return alert('Enter a valid weight in kg.');d().weight=n;save();render()};
+$('saveGoals').onclick=()=>{let cal=+$('goalCal').value,pro=+$('goalPro').value,water=+$('goalWater').value;if(cal<500||pro<10||water<500)return alert('Enter valid targets.');goals={cal,pro,water};localStorage.setItem('growdaily_goals',JSON.stringify(goals));render()};
+$('day').onchange=render;
+$('goalCal').value=goals.cal;$('goalPro').value=goals.pro;$('goalWater').value=goals.water;render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
